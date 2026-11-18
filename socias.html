@@ -205,11 +205,20 @@
 
   /* ---------- Lista de personas ---------- */
   var FILTROS=[['todas','Todas'],['prelanzamiento','Inscriptas pre-lanzamiento'],['anotada','Inscriptas post-lanzamiento'],['pago_sin_completar','Pago sin completar'],['activa','Activas'],['vencida','Vencidas'],['aliada','Aliadas'],['socia','Socias']];
+  /* Orden: las personas más nuevas arriba, también con filtros y búsqueda.
+     "Nueva" = cuándo se anotó; si nunca se anotó, cuándo empezó un pago; si no, su último ingreso.
+     Las cuentas fijas (socias y aliadas) quedan al final de "Todas". */
+  function t(x){var n=x?new Date(x).getTime():0;return isNaN(n)?0:n}
+  function novedad(f){return t(f.anotada)||t(f.pago_iniciado)||t(f.ultimo_ingreso)}
+  function fija(f){return f.estado==='socia'||f.estado==='aliada'}
   function visibles(){
     return datos.filter(function(f){
       if(filtro!=='todas'&&f.estado!==filtro)return false;
       if(busca&&f.email.indexOf(busca)<0)return false;
       return true;
+    }).sort(function(a,b){
+      if(fija(a)!==fija(b))return fija(a)?1:-1;
+      return novedad(b)-novedad(a)||(a.email<b.email?-1:1);
     });
   }
   function pintar(){
