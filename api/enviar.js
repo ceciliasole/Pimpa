@@ -11,7 +11,7 @@ const PLANTILLAS = { listo, confirmado, carrito, aviso, invitacion, vence7, venc
 const SOLO_AUTO = ['carrito', 'vence7', 'vence2', 'vencio', 'volve'];
 
 // 'listo' lleva el precio según tenga código o no. Se busca en la lista de espera (solo socias).
-function armar(plantilla, id, codigo, desc) { if (SOLO_AUTO.indexOf(plantilla) >= 0 && plantilla !== 'carrito') return PLANTILLAS[plantilla](id); return plantilla === 'listo' ? listo(id, codigo, desc) : (plantilla === 'carrito' ? carrito(id, codigo) : (plantilla === 'aviso' ? aviso(id) : (plantilla === 'invitacion' ? invitacion(id) : confirmado(id)))); }
+function armar(plantilla, id, codigo, desc) { if (SOLO_AUTO.indexOf(plantilla) >= 0 && plantilla !== 'carrito') return PLANTILLAS[plantilla](id, 'Laura'); return plantilla === 'listo' ? listo(id, codigo, desc) : (plantilla === 'carrito' ? carrito(id, codigo) : (plantilla === 'aviso' ? aviso(id) : (plantilla === 'invitacion' ? invitacion(id) : confirmado(id)))); }
 
 async function rpc(nombre, args, jwt) {
   const r = await fetch(SB_URL + '/rest/v1/rpc/' + nombre, {
