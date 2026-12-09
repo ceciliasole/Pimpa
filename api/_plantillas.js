@@ -103,10 +103,10 @@ function carrito(envioId, codigo) {
 }
 
 // Aliadas / educadoras: terminó el mes regalado. Se manda a mano desde /socias.
-function aliada(envioId) {
+function aliada(envioId, nombre) {
   const html = marco('Terminó tu mes de Pimpa 💛',
     '<p style="margin:0 0 6px;text-align:center"><img src="' + BASE + '/mail/pimpa-hola.png" width="170" alt="Pimpa" style="display:inline-block;border:0;max-width:170px;height:auto"></p>'
-    + '<p style="margin:0 0 14px">¡Hola!</p>'
+    + '<p style="margin:0 0 14px">' + (nombre ? '¡Hola, ' + escH(nombre) + '!' : '¡Hola!') + '</p>'
     + '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFEDE9" style="border-radius:14px;margin:0 0 18px"><tr><td style="padding:16px 20px;font-size:17px;line-height:1.55;color:#2d3a4a">'
     + '<strong>Gracias por haberte sumado a Pimpa</strong> y por darle una oportunidad. Terminó el mes que te regalamos y nos encantaría saber qué te pasó. 💛</td></tr></table>'
     + '<ul style="margin:0 0 18px;padding-left:20px">'
@@ -118,7 +118,7 @@ function aliada(envioId) {
     + '<p style="margin:0 0 14px;text-align:center;font-size:14px;color:#555555">o escribinos a <a href="mailto:pimpa@impactese.com">pimpa@impactese.com</a></p>'
     + '<p style="margin:0 0 14px">Gracias de nuevo por acompañarnos. 💛</p>'
     + '<p style="margin:0 0 14px;font-size:14px;color:#555555">Pimpa es un complemento y no reemplaza una terapia ni a un profesional.</p>', true);
-  const text = '¡Hola!\n\nGracias por haberte sumado a Pimpa y por darle una oportunidad. Terminó el mes que te regalamos y nos encantaría saber qué te pasó.\n\n'
+  const text = (nombre ? '¡Hola, ' + nombre + '!' : '¡Hola!') + '\n\nGracias por haberte sumado a Pimpa y por darle una oportunidad. Terminó el mes que te regalamos y nos encantaría saber qué te pasó.\n\n'
     + '- Si lo probaste: contanos qué te sirvió y qué no. Nos ayuda muchísimo.\n- Si no tuviste tiempo de probarlo: avisanos y te regalamos otro mes más, sin compromiso.\n\n'
     + 'Programa de embajadoras: si Pimpa te sirvió y querés recomendarlo, te armamos un cupón con tu nombre. Las familias que lo usan tienen descuento, y por cada persona que se registra y paga, te regalamos un mes más. Así además podemos ver cuántas familias llegaron por vos.\n\n'
     + 'Respondé este mail o escribinos a pimpa@impactese.com.\n\nGracias de nuevo por acompañarnos.\n\nPimpa es un complemento y no reemplaza una terapia ni a un profesional.\n\nCon cariño,\nEquipo Pimpa';

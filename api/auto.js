@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     const dat = await rpc('auto_datos', { p_id: id });
     const v = await datosCupon(rpc, dat && dat.cupon);
     const pl = dat && dat.plantilla;
-    const m = (pl === 'vence7' || pl === 'vence2' || pl === 'vencio' || pl === 'volve') ? P[pl](id, dat.nombre || null) : (pl === 'carrito' ? carrito(id, v ? v.codigo : null) : listo(id, v ? v.codigo : null, v));
+    const m = (pl === 'vence7' || pl === 'vence2' || pl === 'vencio' || pl === 'volve' || pl === 'aliada') ? P[pl](id, dat.nombre || null) : (pl === 'carrito' ? carrito(id, v ? v.codigo : null) : listo(id, v ? v.codigo : null, v));
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
