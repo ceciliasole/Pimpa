@@ -176,7 +176,7 @@
   var ESTADO={prelanzamiento:['Inscripta pre-lanzamiento','pend'],anotada:['Inscripta post-lanzamiento','pend'],pago_sin_completar:['Pago sin completar','err'],activa:['Activa','ok'],socia:['Socia','ok'],aliada:['Aliada','neu'],vencida:['Vencida','err']};
   var PLANTXT={mensual:'1 mes',trimestral:'3 meses',anual:'Anual'};
   var ROL={founder:'Fundadora',cofounder:'Cofundadora',educador:'Educadora',familia:'Familia'};
-  var MAILNOM={listo:'Tu lugar está listo',confirmado:'Está confirmado tu acceso',aviso:'Ahora es directo',invitacion:'Invitación de prueba (educadoras)',carrito:'Carrito abandonado'};
+  var MAILNOM={listo:'Tu lugar está listo',confirmado:'Está confirmado tu acceso',aviso:'Ahora es directo',invitacion:'Invitación de prueba (educadoras)',carrito:'Carrito abandonado',vence7:'Vence en 2 a 7 días',vence2:'Vence en menos de 2 días',vencio:'Venció (hasta 7 días)',volve:'Venció hace 7 a 14 días'};
   var REL={madre:'Mamá',padre:'Papá',abuela_o:'Abuela/o',otro_familiar:'Otro familiar',docente:'Docente',profesional:'Profesional',otro:'Otro'};
 
   function esSocia(f){return f&&(f.rol==='founder'||f.rol==='cofounder')}
@@ -526,27 +526,34 @@
     {k:'listo',nombre:'Tu lugar en Pimpa está listo',cuando:'Apenas alguien se anota (familias y profesionales). Se saltea si ya está habilitada o ya lo recibió. Tope de 30 por día.',estado:'Activo',cl:'ok',ver:[['Ver sin código',null],['Ver con código (ejemplo)','EJEMPLO1']]},
     {k:'confirmado',nombre:'Está confirmado tu acceso',cuando:'Apenas se acredita el pago en Mercado Pago. También se puede mandar a mano desde la ficha o al habilitar.',estado:'Activo',cl:'ok',ver:[['Ver',null]]},
     {k:'aviso',nombre:'Ahora es directo (aviso único)',cuando:'Aviso único, ya enviado: a quienes se anotaron cuando había que mandar el comprobante.',estado:'Enviado el 9/11',cl:'ok',ver:[['Ver',null]]},
-    {k:'carrito',nombre:'Carrito abandonado',cuando:'Una sola vez por persona, a las 24 horas de quedar en "Pago sin completar" (hasta 7 días). Se revisa cada hora. Mismo tope diario.',estado:'Apagado',cl:'pend',interruptor:true,ver:[['Ver',null]]}
+    {k:'carrito',nombre:'Carrito abandonado',cuando:'Una sola vez por persona, a las 24 horas de quedar en "Pago sin completar" (hasta 7 días). Se revisa cada hora. Mismo tope diario.',estado:'Apagado',cl:'pend',interruptor:'carrito',ver:[['Ver',null]]},
+    {k:'vence7',nombre:'Renovación 1 · Tu plan vence pronto',cuando:'Journey de vencimiento (solo familias; empuja el plan anual, sin precios). Una vez por vencimiento, cuando faltan entre 2 y 7 días. Sale a las 9:43 de Argentina; mismo tope diario. El interruptor de esta fila prende o apaga las 4 renovaciones.',estado:'Apagado',cl:'pend',interruptor:'vencimiento',boton:true,ver:[['Ver',null]]},
+    {k:'vence2',nombre:'Renovación 2 · Vence en estos días',cuando:'Cuando faltan menos de 2 días.',estado:'Apagado',cl:'pend',interruptor:'vencimiento',ver:[['Ver',null]]},
+    {k:'vencio',nombre:'Renovación 3 · Venció, tu progreso está guardado',cuando:'Hasta 7 días después de vencer.',estado:'Apagado',cl:'pend',interruptor:'vencimiento',ver:[['Ver',null]]},
+    {k:'volve',nombre:'Renovación 4 · Volvé cuando quieras',cuando:'De 7 a 14 días después de vencer. Es el último: no se les escribe más.',estado:'Apagado',cl:'pend',interruptor:'vencimiento',ver:[['Ver',null]]}
   ];
-  var carritoOn=false;
-  async function cargarCarrito(){var r=await sb.rpc('socias_carrito_estado');if(!r.error){carritoOn=r.data===true}pintarAutos()}
+  var ON={carrito:false,vencimiento:false};
+  async function cargarCarrito(){var r=await sb.rpc('socias_carrito_estado');if(!r.error){ON.carrito=r.data===true}var v=await sb.rpc('socias_vencimiento_estado');if(!v.error){ON.vencimiento=v.data===true}pintarAutos()}
   function pintarAutos(){
     $('auto-filas').innerHTML=AUTOS.map(function(a,i){
-      return '<tr><td><b>'+esc(a.nombre)+'</b></td><td class="chico">'+esc(a.cuando)+'</td><td><span class="tag '+(a.interruptor?(carritoOn?'ok':'pend'):a.cl)+'">'+(a.interruptor?(carritoOn?'Activo':'Apagado'):a.estado)+'</span></td><td>'
-        +(a.interruptor?'<button data-sw="1" class="chica" style="margin:2px 4px 2px 0">'+(carritoOn?'Apagar':'Prender')+'</button>':'')
+      return '<tr><td><b>'+esc(a.nombre)+'</b></td><td class="chico">'+esc(a.cuando)+'</td><td><span class="tag '+(a.interruptor?(ON[a.interruptor]?'ok':'pend'):a.cl)+'">'+(a.interruptor?(ON[a.interruptor]?'Activo':'Apagado'):a.estado)+'</span></td><td>'
+        +(a.interruptor&&(a.boton||a.interruptor==='carrito')?'<button data-sw="'+a.interruptor+'" class="chica" style="margin:2px 4px 2px 0">'+(ON[a.interruptor]?'Apagar':'Prender')+'</button>':'')
         +a.ver.map(function(v,j){return '<button class="sec chica" data-a="'+i+'" data-v="'+j+'" style="margin:2px 4px 2px 0">'+v[0]+'</button>'}).join('')+'</td></tr>';
     }).join('');
   }
   $('auto-filas').onclick=function(e){
     var sw=e.target.closest('button[data-sw]');
     if(sw){
-      modal(carritoOn?'¿Apagar el mail de carrito abandonado?':'¿Prender el mail de carrito abandonado?',
-        '<p>'+(carritoOn?'Deja de salir solo.':'Empieza a salir solo, a las 24 h de quedar el pago sin completar.')+'</p>',
-        [{t:carritoOn?'Sí, apagar':'Sí, prender',cls:'',fn:async function(b){
+      var cual=sw.dataset.sw,on=ON[cual];
+      var nom=cual==='vencimiento'?'los mails de renovación (vencimiento)':'el mail de carrito abandonado';
+      var rpc=cual==='vencimiento'?'socias_vencimiento_set':'socias_carrito_set';
+      modal(on?'¿Apagar '+nom+'?':'¿Prender '+nom+'?',
+        '<p>'+(on?'Dejan de salir solos.':(cual==='vencimiento'?'Empiezan a salir solos todos los días a las 9:43, a las familias cuyo plan vence en los próximos 7 días o venció hace menos de 14. La primera tanda sale mañana a la mañana.':'Empieza a salir solo, a las 24 h de quedar el pago sin completar.'))+'</p>',
+        [{t:on?'Sí, apagar':'Sí, prender',cls:'',fn:async function(b){
             b.disabled=true;
-            var r=await sb.rpc('socias_carrito_set',{p_activo:!carritoOn});
+            var r=await sb.rpc(rpc,{p_activo:!on});
             if(r.error){mmsg(r.error.message,true);b.disabled=false;return}
-            carritoOn=r.data===true;pintarAutos();cerrar();msg('Carrito abandonado: '+(carritoOn?'prendido':'apagado'));
+            ON[cual]=r.data===true;pintarAutos();cerrar();msg(nom.charAt(0).toUpperCase()+nom.slice(1)+': '+(ON[cual]?'prendidos':'apagados'));
           }},{t:'Cancelar',fn:cerrar}]);
       return;
     }

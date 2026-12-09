@@ -458,6 +458,7 @@ function showPay(session,email){
   msg.hidden=false;msg.textContent='La cuenta '+email+' todavía no tiene un plan activo.';
   pay.hidden=false;payGo.disabled=false;
   try{var cg=localStorage.getItem('pimpa_cupon');if(cg&&!payCup.value){payCup.value=cg;payCupCheck();}}catch(x){}
+  try{var pg=sessionStorage.getItem('pimpa_plan');if(pg&&PLANES[pg]){payPlan=pg;pintarPlanes();}}catch(x){}
   if(payWait){
     paySay('Estamos confirmando tu pago… no cierres esta pantalla.',true);payGo.disabled=true;
     if(payTimer)clearTimeout(payTimer);
@@ -519,6 +520,8 @@ function start(){
     var qe=location.search+'&'+location.hash.replace(/^#/,'');
     if(/(^|[?&])(error|error_code)=/.test(qe)){authErr=true;history.replaceState(null,'',location.pathname);}
     if(/(^|[?&])pago=ok(&|$)/.test(location.search)){payWait=true;history.replaceState(null,'',location.pathname);}
+    var mp=/(^|[?&])plan=(mensual|trimestral|anual)(&|$)/.exec(location.search);
+    if(mp){try{sessionStorage.setItem('pimpa_plan',mp[2]);}catch(x){}}
     var mc=/(^|[?&])cupon=([A-Za-z0-9]{1,20})(&|$)/.exec(location.search);
     if(mc){try{localStorage.setItem('pimpa_cupon',mc[2].toUpperCase());}catch(x){}history.replaceState(null,'',location.pathname);}
   }catch(x){}

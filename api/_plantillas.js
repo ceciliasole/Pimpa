@@ -150,4 +150,44 @@ function aviso(envioId) {
   return { subject: 'Ahora activar Pimpa es directo: te esperamos 💛', html, text };
 }
 
-module.exports = { listo, confirmado, carrito, aviso, invitacion, datosCupon };
+// Journey de vencimiento (dic 2026). Sin precios: el mail empuja siempre el plan anual (link con ?plan=anual)
+// y deja la opción de renovar por 1 o 3 meses desde la app. Los dispara vencimiento_revisar (pg_cron) vía /api/auto.
+function vence(clave, asunto, titulo, intro, nota) {
+  return function () {
+    const anual = BASE + '/?plan=anual';
+    const html = marco(titulo,
+      '<p style="margin:0 0 14px">¡Hola!</p>'
+      + '<p style="margin:0 0 16px">' + intro + '</p>'
+      + '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#E8F6EF" style="border-radius:14px;margin:0 0 18px"><tr><td style="padding:16px 18px;font-size:16px;line-height:1.55;color:#2d3a4a">'
+      + '<strong>El plan anual es la forma más cómoda de seguir.</strong> Lo activás una sola vez y te olvidás: Pimpa queda disponible todo el año, para practicar a su ritmo, sin cortes ni renovaciones cada mes. Los chicos aprenden con la constancia, y un plan que no se corta ayuda a sostenerla.</td></tr></table>'
+      + '<div style="margin:0 0 10px">' + boton(anual, 'Renovar con el plan anual') + '</div>'
+      + '<p style="margin:0 0 18px;text-align:center;font-size:14px;color:#555555">También podés renovar por 1 o 3 meses: entrá a <a href="' + BASE + '/">pimpa.impactese.com</a> con tu mismo Gmail y elegí el plan.</p>'
+      + '<p style="margin:0 0 14px">' + nota + '</p>'
+      + '<p style="margin:0 0 14px">Si tuviste algún problema o tenés una duda, respondé este mail o escribinos a <a href="mailto:pimpa@impactese.com">pimpa@impactese.com</a>.</p>'
+      + '<p style="margin:0 0 14px;font-size:14px;color:#555555">Pimpa es un complemento y no reemplaza una terapia ni a un profesional.</p>');
+    const txt = (t) => t.replace(/<[^>]+>/g, '');
+    const text = '¡Hola!\n\n' + txt(intro) + '\n\nEl plan anual es la forma más cómoda de seguir. Lo activás una sola vez y te olvidás: Pimpa queda disponible todo el año, sin cortes ni renovaciones cada mes.\n\n'
+      + 'Renovar con el plan anual: ' + anual + '\n\nTambién podés renovar por 1 o 3 meses: entrá a ' + BASE + '/ con tu mismo Gmail y elegí el plan.\n\n' + txt(nota)
+      + '\n\nSi tuviste algún problema o tenés una duda, respondé este mail o escribinos a pimpa@impactese.com.\n\nPimpa es un complemento y no reemplaza una terapia ni a un profesional.\n\nCon cariño,\nEquipo Pimpa';
+    return { subject: asunto, html, text };
+  };
+}
+
+// 7 a 2 días antes del vencimiento.
+const vence7 = vence('vence7', 'Tu plan de Pimpa vence pronto 💛', 'Tu plan de Pimpa vence pronto 💛',
+  'Te escribimos para avisarte que tu plan de Pimpa <strong>vence en unos días</strong>. Para que los chicos no pierdan el ritmo, conviene renovarlo antes.',
+  'Todo lo que ya jugaron y sus estrellitas quedan guardados.');
+// Menos de 2 días antes.
+const vence2 = vence('vence2', 'Tu plan de Pimpa vence en estos días', 'Tu plan de Pimpa vence en estos días',
+  'Tu plan de Pimpa <strong>vence en las próximas horas</strong>. Si lo renovás hoy, seguir jugando es cuestión de un minuto, sin cortes.',
+  'Todo lo que ya jugaron y sus estrellitas quedan guardados.');
+// Hasta 7 días después de vencer.
+const vencio = vence('vencio', 'Tu plan de Pimpa venció: tu progreso está guardado', 'Tu plan de Pimpa venció, pero tu progreso sigue acá',
+  'Tu plan de Pimpa <strong>ya venció</strong>. No pasa nada: <strong>todo el progreso y las estrellitas siguen guardados</strong> y se retoman exactamente donde quedaron apenas renoves.',
+  'La cuenta se habilita sola al instante, apenas se acredita el pago.');
+// Entre 7 y 14 días después de vencer: último mail.
+const volve = vence('volve', 'Pimpa te extraña 💛 Volvé cuando quieras', 'Pimpa te extraña 💛',
+  'Pasó una semana desde que venció tu plan de Pimpa, y queremos que sepas que <strong>la puerta sigue abierta</strong>. Los chicos retoman desde donde dejaron.',
+  'Es el último aviso que te mandamos: no vamos a escribirte más por esto.');
+
+module.exports = { listo, confirmado, carrito, aviso, invitacion, datosCupon, vence7, vence2, vencio, volve };
