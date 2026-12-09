@@ -125,6 +125,29 @@ function aliada(envioId, nombre) {
   return { subject: 'Terminó tu mes de Pimpa: contanos cómo te fue 💛', html, text };
 }
 
+// Regalo de un mes para quienes se anotaron y nunca pagaron. Se manda al habilitarlas desde /socias ("1 mes (regalo)").
+function regalo(envioId) {
+  const entrar = BASE + '/entrar?e=' + envioId;
+  const html = marco('¡Te regalamos un mes de Pimpa! 🎁',
+    '<p style="margin:0 0 6px;text-align:center"><img src="' + BASE + '/mail/pimpa-fiesta.png" width="170" alt="Pimpa" style="display:inline-block;border:0;max-width:170px;height:auto"></p>'
+    + '<p style="margin:0 0 14px">¡Hola!</p>'
+    + '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFEDE9" style="border-radius:14px;margin:0 0 18px"><tr><td style="padding:16px 20px;font-size:17px;line-height:1.55;color:#2d3a4a">'
+    + '<strong>Gracias por haberte anotado en Pimpa.</strong> Vimos que todavía no pudiste probarla, así que <strong>te regalamos un mes con el acceso completo</strong>. 💛</td></tr></table>'
+    + '<p style="margin:0 0 10px"><strong>Cómo entrar:</strong></p>'
+    + '<ol style="margin:0 0 20px;padding-left:20px"><li style="margin-bottom:6px">Abrí <a href="' + entrar + '">pimpa.impactese.com</a>.</li>'
+    + '<li style="margin-bottom:6px">Tocá <strong>Entrar con Google</strong> y elegí este mismo Gmail.</li>'
+    + '<li>Elegí con quién trabajamos hoy y empezá.</li></ol>'
+    + '<div style="margin:0 0 22px">' + boton(entrar, 'Entrar a Pimpa') + '</div>'
+    + '<p style="margin:0 0 14px">No tenés que pagar ni cargar ningún dato: el mes es un regalo y termina solo. Si después querés seguir, el plan anual es el de mejor precio.</p>'
+    + '<p style="margin:0 0 14px">Si algo no funciona o tenés una duda, respondé este mail o escribinos a <a href="mailto:pimpa@impactese.com">pimpa@impactese.com</a>.</p>'
+    + '<p style="margin:0 0 14px;font-size:14px;color:#555555">Pimpa es un complemento y no reemplaza una terapia ni a un profesional.</p>', true);
+  const text = '¡Hola!\n\nGracias por haberte anotado en Pimpa. Vimos que todavía no pudiste probarla, así que te regalamos un mes con el acceso completo.\n\n'
+    + 'Cómo entrar:\n1. Abrí ' + entrar + '\n2. Tocá "Entrar con Google" y elegí este mismo Gmail.\n3. Elegí con quién trabajamos hoy y empezá.\n\n'
+    + 'No tenés que pagar ni cargar ningún dato: el mes es un regalo y termina solo. Si después querés seguir, el plan anual es el de mejor precio.\n\n'
+    + 'Si algo no funciona o tenés una duda, respondé este mail o escribinos a pimpa@impactese.com.\n\nPimpa es un complemento y no reemplaza una terapia ni a un profesional.\n\nCon cariño,\nEquipo Pimpa';
+  return { subject: '¡Te regalamos un mes de Pimpa! 🎁', html, text };
+}
+
 // Invitación de prueba para educadoras/profesionales (acceso de un mes, sin descuentos ni promesas).
 function invitacion(envioId) {
   const entrar = BASE + '/entrar?e=' + envioId;
@@ -222,4 +245,4 @@ const volve = vence('volve', 'Pimpa te extraña 💛 Volvé cuando quieras', 'Pi
   'Pasó una semana desde que venció tu plan de Pimpa, y queremos que sepas que <strong>la puerta sigue abierta</strong>. Los chicos retoman desde donde dejaron.',
   'Es el último aviso que te mandamos: no vamos a escribirte más por esto.');
 
-module.exports = { aliada, listo, confirmado, carrito, aviso, invitacion, datosCupon, vence7, vence2, vencio, volve };
+module.exports = { regalo, aliada, listo, confirmado, carrito, aviso, invitacion, datosCupon, vence7, vence2, vencio, volve };

@@ -176,7 +176,7 @@
   var ESTADO={prelanzamiento:['Inscripta (nunca pagó)','pend'],anotada:['Inscripta (nunca pagó)','pend'],pago_sin_completar:['Pago sin completar','err'],activa:['Activa','ok'],socia:['Socia','ok'],aliada:['Aliada','neu'],vencida:['Vencida','err']};
   var PLANTXT={mensual:'1 mes',trimestral:'3 meses',anual:'Anual'};
   var ROL={founder:'Fundadora',cofounder:'Cofundadora',educador:'Educadora',familia:'Familia'};
-  var MAILNOM={listo:'Tu lugar está listo',confirmado:'Está confirmado tu acceso',aviso:'Ahora es directo',invitacion:'Invitación de prueba (educadoras)',aliada:'Terminó el mes (aliadas)',carrito:'Carrito abandonado',vence7:'Vence en 2 a 7 días',vence2:'Vence en menos de 2 días',vencio:'Venció (hasta 7 días)',volve:'Venció hace 7 a 14 días'};
+  var MAILNOM={listo:'Tu lugar está listo',confirmado:'Está confirmado tu acceso',aviso:'Ahora es directo',invitacion:'Invitación de prueba (educadoras)',aliada:'Terminó el mes (aliadas)',regalo:'Te regalamos un mes',carrito:'Carrito abandonado',vence7:'Vence en 2 a 7 días',vence2:'Vence en menos de 2 días',vencio:'Venció (hasta 7 días)',volve:'Venció hace 7 a 14 días'};
   var REL={madre:'Mamá',padre:'Papá',abuela_o:'Abuela/o',otro_familiar:'Otro familiar',docente:'Docente',profesional:'Profesional',otro:'Otro'};
 
   function esSocia(f){return f&&(f.rol==='founder'||f.rol==='cofounder')}
@@ -318,7 +318,7 @@
     if(!emails.length)return;
     var p=persona(emails[0]);
     var def=(emails.length===1&&p&&p.estado==='activa')?'confirmado':'listo';
-    var opts=['listo','confirmado','aviso','invitacion','aliada'].map(function(k){return '<option value="'+k+'"'+(k===def?' selected':'')+'>'+esc(MAILNOM[k])+'</option>'}).join('');
+    var opts=['listo','confirmado','aviso','invitacion','aliada','regalo'].map(function(k){return '<option value="'+k+'"'+(k===def?' selected':'')+'>'+esc(MAILNOM[k])+'</option>'}).join('');
     modal('Enviar mail a '+(emails.length===1?emails[0]:emails.length+' personas'),
       (emails.length>1?listaHTML(emails):'')
       +'<label class="f" for="mo-sel">¿Cuál mail?</label><select id="mo-sel">'+opts+'</select>'
@@ -356,12 +356,12 @@
     modal('Habilitar a '+(emails.length===1?emails[0]:emails.length+' personas'),
       (emails.length>1?listaHTML(emails):'')
       +'<label class="f" for="mo-rol">Rol</label><select id="mo-rol"><option value="familia">Familia</option><option value="educador">Educadora</option></select>'
-      +'<label class="f" for="mo-plan">Por cuánto tiempo</label><select id="mo-plan"><option value="0">Sin vencimiento</option><option value="1" selected>1 mes</option><option value="3">3 meses</option><option value="12">1 año</option></select>'
-      +'<label class="f" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="mo-env" checked> Mandarle el mail “Está confirmado tu acceso” (para que sepa que ya puede entrar)</label>'
+      +'<label class="f" for="mo-plan">Por cuánto tiempo</label><select id="mo-plan"><option value="0">Sin vencimiento</option><option value="1" selected>1 mes</option><option value="r">1 mes de regalo (a quien nunca pagó)</option><option value="3">3 meses</option><option value="12">1 año</option></select>'
+      +'<label class="f" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="mo-env" checked> Mandarle el mail para que sepa que ya puede entrar (“Está confirmado tu acceso”, o “Te regalamos un mes” si elegís 1 mes de regalo)</label>'
       +'<button class="sec chica" id="mo-ver" style="margin-top:8px">Ver el mail</button><iframe id="mo-f" sandbox="" hidden style="margin-top:8px"></iframe>',
       [{t:'Habilitar',cls:'',fn:async function(b){
           b.disabled=true;mmsg('Habilitando…');
-          var meses=+$('mo-plan').value,rol=$('mo-rol').value,env=$('mo-env').checked,vence=null;
+          var pl=$('mo-plan').value,reg=pl==='r',meses=reg?1:+pl,rol=$('mo-rol').value,env=$('mo-env').checked,vence=null;
           if(meses){var d=new Date();d.setMonth(d.getMonth()+meses);vence=d.toISOString()}
           var hechas=[],mal=[];
           for(var i=0;i<emails.length;i++){
@@ -370,7 +370,7 @@
           }
           var txt='Habilitadas: '+hechas.length+'.';
           if(env&&hechas.length){
-            try{var e=await enviar('confirmado',hechas);txt+=' Mail de confirmación enviado a '+e.ok+'.';if(e.mal.length){txt+=' Con error: '+e.mal.join(' | ');mal=mal.concat(e.mal)}}
+            try{var e=await enviar(reg?'regalo':'confirmado',hechas);txt+=' Mail enviado a '+e.ok+'.';if(e.mal.length){txt+=' Con error: '+e.mal.join(' | ');mal=mal.concat(e.mal)}}
             catch(x){txt+=' No pude mandar el mail: '+x.message;mal.push(x.message)}
           }
           if(mal.length&&!hechas.length){mmsg(mal.join(' | '),true);b.disabled=false;return}
@@ -379,7 +379,7 @@
         }},
        {t:'Cancelar',fn:cerrar}]);
     $('mo-ver').onclick=async function(){
-      try{var v=await llamar({modo:'vista',plantilla:'confirmado'});$('mo-f').hidden=false;$('mo-f').srcdoc=v.html}
+      try{var v=await llamar({modo:'vista',plantilla:$('mo-plan').value==='r'?'regalo':'confirmado'});$('mo-f').hidden=false;$('mo-f').srcdoc=v.html}
       catch(x){mmsg('No pude cargar la vista previa: '+x.message,true)}
     };
   }
