@@ -183,7 +183,7 @@ const vence2 = vence('vence2', 'Tu plan de Pimpa vence en estos días', 'Tu plan
   'Todo lo que ya jugaron y sus estrellitas quedan guardados.');
 // Hasta 7 días después de vencer.
 const vencio = vence('vencio', 'Tu plan de Pimpa venció: tu progreso está guardado', 'Tu plan de Pimpa venció, pero tu progreso sigue acá',
-  'Tu plan de Pimpa <strong>ya venció</strong>. No pasa nada: <strong>todo el progreso y las estrellitas siguen guardados</strong> y se retoman exactamente donde quedaron apenas renoves.',
+  'Tu plan de Pimpa <strong>ya venció</strong>. No pasa nada: <strong>todo el progreso y las estrellitas siguen guardados</strong> y se retoman exactamente donde quedaron apenas renovés.',
   'La cuenta se habilita sola al instante, apenas se acredita el pago.');
 // Entre 7 y 14 días después de vencer: último mail.
 const volve = vence('volve', 'Pimpa te extraña 💛 Volvé cuando quieras', 'Pimpa te extraña 💛',
