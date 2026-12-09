@@ -173,7 +173,7 @@
   function dia(f){var d=new Date(f);return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'})}
   function plata(n){return '$'+Number(n).toLocaleString('es-AR')}
 
-  var ESTADO={prelanzamiento:['Inscripta pre-lanzamiento','pend'],anotada:['Inscripta post-lanzamiento','pend'],pago_sin_completar:['Pago sin completar','err'],activa:['Activa','ok'],socia:['Socia','ok'],aliada:['Aliada','neu'],vencida:['Vencida','err']};
+  var ESTADO={prelanzamiento:['Inscripta (nunca pagó)','pend'],anotada:['Inscripta (nunca pagó)','pend'],pago_sin_completar:['Pago sin completar','err'],activa:['Activa','ok'],socia:['Socia','ok'],aliada:['Aliada','neu'],vencida:['Vencida','err']};
   var PLANTXT={mensual:'1 mes',trimestral:'3 meses',anual:'Anual'};
   var ROL={founder:'Fundadora',cofounder:'Cofundadora',educador:'Educadora',familia:'Familia'};
   var MAILNOM={listo:'Tu lugar está listo',confirmado:'Está confirmado tu acceso',aviso:'Ahora es directo',invitacion:'Invitación de prueba (educadoras)',aliada:'Terminó el mes (aliadas)',carrito:'Carrito abandonado',vence7:'Vence en 2 a 7 días',vence2:'Vence en menos de 2 días',vencio:'Venció (hasta 7 días)',volve:'Venció hace 7 a 14 días'};
@@ -204,16 +204,17 @@
   }
 
   /* ---------- Lista de personas ---------- */
-  var FILTROS=[['todas','Todas'],['prelanzamiento','Inscriptas pre-lanzamiento'],['anotada','Inscriptas post-lanzamiento'],['pago_sin_completar','Pago sin completar'],['activa','Activas'],['vencida','Vencidas'],['aliada','Aliadas'],['socia','Socias']];
+  var FILTROS=[['todas','Todas'],['anotada','Inscriptas (nunca pagaron)'],['pago_sin_completar','Pago sin completar'],['activa','Activas'],['vencida','Vencidas'],['aliada','Aliadas'],['socia','Socias']];
   /* Orden: las personas más nuevas arriba, también con filtros y búsqueda.
      "Nueva" = cuándo se anotó; si nunca se anotó, cuándo empezó un pago; si no, su último ingreso.
      Las cuentas fijas (socias y aliadas) quedan al final de "Todas". */
   function t(x){var n=x?new Date(x).getTime():0;return isNaN(n)?0:n}
   function novedad(f){return t(f.anotada)||t(f.pago_iniciado)||t(f.ultimo_ingreso)}
+  function gr(f){return f.estado==='prelanzamiento'?'anotada':f.estado}
   function fija(f){return f.estado==='socia'||f.estado==='aliada'}
   function visibles(){
     return datos.filter(function(f){
-      if(filtro!=='todas'&&f.estado!==filtro)return false;
+      if(filtro!=='todas'&&gr(f)!==filtro)return false;
       if(busca&&f.email.indexOf(busca)<0)return false;
       return true;
     }).sort(function(a,b){
@@ -222,7 +223,7 @@
     });
   }
   function pintar(){
-    var n={};datos.forEach(function(f){n[f.estado]=(n[f.estado]||0)+1});
+    var n={};datos.forEach(function(f){n[gr(f)]=(n[gr(f)]||0)+1});
     $('chips').innerHTML=FILTROS.map(function(x){
       var c=x[0]==='todas'?datos.length:(n[x[0]]||0);
       return '<button class="chip'+(filtro===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'<b>'+c+'</b></button>';
