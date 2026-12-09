@@ -6,7 +6,7 @@ const peso = (n) => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,
 const LOGO = BASE + '/mail/pimpa-logo.png';
 const MASCOTA = BASE + '/mail/pimpa-mascota.png';
 
-function marco(titulo, cuerpo) {
+function marco(titulo, cuerpo, sinPie) {
   return '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFF6E5"><tr><td align="center" style="padding:24px 12px">'
     + '<table width="560" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:560px;width:100%;border-radius:20px;font-family:Arial,Helvetica,sans-serif">'
     + '<tr><td align="center" bgcolor="#FFE9A6" style="padding:18px;border-radius:20px 20px 0 0"><img src="' + LOGO + '" width="180" height="60" alt="Pimpa" style="display:block;margin:0 auto;border:0"></td></tr>'
@@ -15,7 +15,7 @@ function marco(titulo, cuerpo) {
     + '<h1 style="font-size:24px;margin:0 0 14px;color:#2d3a4a">' + titulo + '</h1>'
     + cuerpo
     + '<p style="margin:0 0 10px">Con cariño,<br>Equipo Pimpa ✨<br><span style="font-size:13px;color:#777777"><a href="mailto:pimpa@impactese.com">pimpa@impactese.com</a></span></p>'
-    + '<p style="margin:0 0 22px;text-align:center"><img src="' + MASCOTA + '" width="110" height="110" alt="Pimpa" style="display:inline-block;border:0"></p>'
+    + (sinPie ? '<p style="margin:0 0 14px"></p>' : '<p style="margin:0 0 22px;text-align:center"><img src="' + MASCOTA + '" width="110" height="110" alt="Pimpa" style="display:inline-block;border:0"></p>')
     + '</td></tr></table></td></tr></table>';
 }
 
@@ -169,7 +169,7 @@ function vence(clave, asunto, titulo, pose, gracias, intro, nota) {
       + '<p style="margin:0 0 18px;text-align:center;font-size:14px;color:#555555">¿Preferís otra opción? Renovar <a href="' + mes + '">solo 1 mes</a> o <a href="' + tri + '">3 meses</a>. Entrás con tu mismo Gmail.</p>'
       + '<p style="margin:0 0 14px">' + nota + '</p>'
       + '<p style="margin:0 0 14px">Si tuviste algún problema o tenés una duda, respondé este mail o escribinos a <a href="mailto:pimpa@impactese.com">pimpa@impactese.com</a>.</p>'
-      + '<p style="margin:0 0 14px;font-size:14px;color:#555555">Pimpa es un complemento y no reemplaza una terapia ni a un profesional.</p>');
+      + '<p style="margin:0 0 14px;font-size:14px;color:#555555">Pimpa es un complemento y no reemplaza una terapia ni a un profesional.</p>', true);
     const txt = (t) => t.replace(/<[^>]+>/g, '');
     const text = (nombre ? '¡Hola, ' + nombre + '!' : '¡Hola!') + '\n\n' + txt(gracias) + '\n\n' + txt(intro) + '\n\nEl plan anual es la forma más cómoda de seguir y la que tiene el mejor precio: pagás bastante menos que renovando mes a mes. Lo activás una sola vez y te olvidás: Pimpa queda disponible todo el año, sin cortes ni renovaciones.\n\n'
       + 'Renovar con el plan anual: ' + anual + '\n\n¿Preferís otra opción? Renovar solo 1 mes: ' + mes + '\nRenovar 3 meses: ' + tri + '\nEntrás con tu mismo Gmail.\n\n' + txt(nota)
