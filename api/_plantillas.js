@@ -153,15 +153,17 @@ function aviso(envioId) {
 // Journey de vencimiento (dic 2026). Sin precios: el mail empuja siempre el plan anual (link con ?plan=anual)
 // y deja la opción de renovar por 1 o 3 meses desde la app. Los dispara vencimiento_revisar (pg_cron) vía /api/auto.
 function escH(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function vence(clave, asunto, titulo, gracias, intro, nota) {
+function vence(clave, asunto, titulo, pose, gracias, intro, nota) {
   return function (envioId, nombre) {
     const anual = BASE + '/?plan=anual', mes = BASE + '/?plan=mensual', tri = BASE + '/?plan=trimestral';
     const hola = nombre ? '¡Hola, ' + escH(nombre) + '!' : '¡Hola!';
     const html = marco(titulo,
-      '<p style="margin:0 0 14px">' + hola + '</p>'
+      '<p style="margin:0 0 6px;text-align:center"><img src="' + BASE + '/mail/pimpa-' + pose + '.png" width="170" alt="Pimpa" style="display:inline-block;border:0;max-width:170px;height:auto"></p>'
+      + '<p style="margin:0 0 14px">' + hola + '</p>'
       + '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFEDE9" style="border-radius:14px;margin:0 0 18px"><tr><td style="padding:16px 20px;font-size:17px;line-height:1.55;color:#2d3a4a">' + gracias + ' \ud83d\udc9b</td></tr></table>'
       + '<p style="margin:0 0 16px">' + intro + '</p>'
       + '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#E8F6EF" style="border-radius:14px;margin:0 0 18px"><tr><td style="padding:16px 18px;font-size:16px;line-height:1.55;color:#2d3a4a">'
+      + '<span style="display:inline-block;background:#D8483D;color:#ffffff;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:bold;letter-spacing:.6px;margin:0 0 8px">MEJOR PRECIO</span><br>'
       + '<strong>El plan anual es la forma más cómoda de seguir y la que tiene el mejor precio:</strong> pagás bastante menos que renovando mes a mes. Lo activás una sola vez y te olvidás: Pimpa queda disponible todo el año, para practicar a su ritmo, sin cortes ni renovaciones. Los chicos aprenden con la constancia, y un plan que no se corta ayuda a sostenerla.</td></tr></table>'
       + '<div style="margin:0 0 10px">' + boton(anual, 'Renovar con el plan anual') + '</div>'
       + '<p style="margin:0 0 18px;text-align:center;font-size:14px;color:#555555">¿Preferís otra opción? Renovar <a href="' + mes + '">solo 1 mes</a> o <a href="' + tri + '">3 meses</a>. Entrás con tu mismo Gmail.</p>'
@@ -177,22 +179,22 @@ function vence(clave, asunto, titulo, gracias, intro, nota) {
 }
 
 // 7 a 2 días antes del vencimiento.
-const vence7 = vence('vence7', 'Tu plan de Pimpa vence pronto 💛', 'Tu plan de Pimpa vence pronto 💛',
+const vence7 = vence('vence7', 'Tu plan de Pimpa vence pronto 💛', 'Tu plan de Pimpa vence pronto 💛', 'mapa',
   '<strong>Gracias por elegir Pimpa</strong> y por acompañar a los chicos en este camino. Es un gusto enorme ser parte de su aprendizaje.',
   'Te escribimos para avisarte que tu plan de Pimpa <strong>vence en unos días</strong>. Para que los chicos no pierdan el ritmo, conviene renovarlo antes.',
   'Todo lo que ya jugaron y sus estrellitas quedan guardados.');
 // Menos de 2 días antes.
-const vence2 = vence('vence2', 'Tu plan de Pimpa vence en estos días', 'Tu plan de Pimpa vence en estos días',
+const vence2 = vence('vence2', 'Tu plan de Pimpa vence en estos días', 'Tu plan de Pimpa vence en estos días', 'corre',
   '<strong>Gracias por estar con Pimpa</strong> y por confiar en nosotras para acompañar a los chicos.',
   'Tu plan de Pimpa <strong>vence en las próximas horas</strong>. Si lo renovás hoy, seguir jugando es cuestión de un minuto, sin cortes.',
   'Todo lo que ya jugaron y sus estrellitas quedan guardados.');
 // Hasta 7 días después de vencer.
-const vencio = vence('vencio', 'Tu plan de Pimpa venció: tu progreso está guardado', 'Tu plan de Pimpa venció, pero tu progreso sigue acá',
+const vencio = vence('vencio', 'Tu plan de Pimpa venció: tu progreso está guardado', 'Tu plan de Pimpa venció, pero tu progreso sigue acá', 'cofre',
   '<strong>Gracias por haber sido parte de Pimpa</strong> y por el tiempo que le dedicaron a aprender juntos.',
   'Tu plan de Pimpa <strong>ya venció</strong>. No pasa nada: <strong>todo el progreso y las estrellitas siguen guardados</strong> y se retoman exactamente donde quedaron apenas renovés.',
   'La cuenta se habilita sola al instante, apenas se acredita el pago.');
 // Entre 7 y 14 días después de vencer: último mail.
-const volve = vence('volve', 'Pimpa te extraña 💛 Volvé cuando quieras', 'Pimpa te extraña 💛',
+const volve = vence('volve', 'Pimpa te extraña 💛 Volvé cuando quieras', 'Pimpa te extraña 💛', 'saluda',
   '<strong>Gracias por haber confiado en Pimpa</strong> y por habernos dejado ser parte de la rutina de los chicos.',
   'Pasó una semana desde que venció tu plan de Pimpa, y queremos que sepas que <strong>la puerta sigue abierta</strong>. Los chicos retoman desde donde dejaron.',
   'Es el último aviso que te mandamos: no vamos a escribirte más por esto.');
