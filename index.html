@@ -327,8 +327,8 @@ function vigPintar(){
   bar.setAttribute('aria-label',tx+(sub?'. '+sub:'')+'. Batería al '+pct+' por ciento.');
   var sin=cur.vence===null;
   go2.hidden=sin||cur.rol==='educador';ml.hidden=sin||cur.rol!=='educador';
-  if(ic){ic.hidden=false;ic.setAttribute('data-n',niv);document.getElementById('vigIF').style.width=pct+'%';ic.setAttribute('aria-label',tx+'. Tocá para ver el detalle de tu plan.');}
-  el.hidden=!vigAb;
+  if(ic){ic.hidden=(niv==='bajo');ic.setAttribute('data-n',niv);document.getElementById('vigIF').style.width=pct+'%';ic.setAttribute('aria-label',tx+'. Tocá para ver el detalle de tu plan.');}
+  el.hidden=!(vigAb||niv==='bajo'); /* en rojo (3 días o menos) el detalle con el botón de renovar queda siempre a la vista */
   if(payWait&&!sin&&!vigSeg)vigSeguir(cur.vence);
 }
 var vigSeg=false,vigAb=false;
