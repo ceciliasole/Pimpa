@@ -304,7 +304,8 @@ function setAcct(){
    undefined = no se pudo leer (sin conexión): no se muestra. El total de la batería es el plan más chico que alcanza (1, 3 o 12 meses). */
 function vigPintar(){
   var el=document.getElementById('vig');if(!el)return;
-  if(!cur||cur.vence===undefined){el.hidden=true;return;}
+  var ic=document.getElementById('vigI');
+  if(!cur||cur.vence===undefined){el.hidden=true;if(ic)ic.hidden=true;return;}
   var t=document.getElementById('vigT'),sb2=document.getElementById('vigS'),f=document.getElementById('vigFill'),bar=document.getElementById('vigBar');
   var go2=document.getElementById('vigGo'),ml=document.getElementById('vigMail');
   var pct,tx,sub='',niv='ok';
@@ -326,10 +327,12 @@ function vigPintar(){
   bar.setAttribute('aria-label',tx+(sub?'. '+sub:'')+'. Batería al '+pct+' por ciento.');
   var sin=cur.vence===null;
   go2.hidden=sin||cur.rol==='educador';ml.hidden=sin||cur.rol!=='educador';
-  el.hidden=false;
+  if(ic){ic.hidden=false;ic.setAttribute('data-n',niv);document.getElementById('vigIF').style.width=pct+'%';ic.setAttribute('aria-label',tx+'. Tocá para ver el detalle de tu plan.');}
+  el.hidden=!vigAb;
   if(payWait&&!sin&&!vigSeg)vigSeguir(cur.vence);
 }
-var vigSeg=false;
+var vigSeg=false,vigAb=false;
+function vigAbrir(v){vigAb=v;var i=document.getElementById('vigI');if(i)i.setAttribute('aria-expanded',v?'true':'false');vigPintar();}
 /* Si volvió de Mercado Pago, se espera unos segundos a que el pago se acredite y se actualiza la batería. */
 async function vigSeguir(antes){
   vigSeg=true;
@@ -351,11 +354,13 @@ async function vigRenovar(){
   msg.textContent='Lo que pagues se suma al tiempo que ya tenés: no perdés ningún día.';
   document.getElementById('payBack').hidden=false;
 }
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&vigAb)vigAbrir(false);});
 /* Los botones están más abajo que este script: se escuchan los clics desde el documento. */
 document.addEventListener('click',function(e){
-  var t=e.target&&e.target.closest?e.target.closest('#vigGo,#payBack'):null;
+  var t=e.target&&e.target.closest?e.target.closest('#vigGo,#payBack,#vigI'):null;
   if(!t)return;
-  if(t.id==='vigGo'){vigRenovar();return;}
+  if(t.id==='vigI'){vigAbrir(!vigAb);return;}
+  if(t.id==='vigGo'){vigAbrir(false);vigRenovar();return;}
   if(payTimer){clearTimeout(payTimer);payTimer=null;}
   pay.hidden=true;gate.hidden=true;t.hidden=true;
 });
@@ -767,6 +772,14 @@ h1{font-family:var(--font-display);font-size:1.7rem;font-weight:600;margin:0;let
 .vigg[hidden]{display:none}
 .vig[data-n="bajo"] .vigg{background:var(--vowel)}
 @media (max-width:520px){.vigg{flex:1 1 100%}}
+.vigi{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;margin:0 -4px;border:0;background:none;cursor:pointer}
+.vigi[hidden]{display:none}
+.vigic{position:relative;display:block;width:30px;height:15px;border:2px solid var(--ink);border-radius:5px;padding:1.5px;margin-right:3px}
+.vigic::after{content:'';position:absolute;right:-5.5px;top:50%;margin-top:-3px;width:3px;height:6px;border-radius:0 2px 2px 0;background:var(--ink)}
+.vigic b{display:block;height:100%;width:0;border-radius:2px;background:var(--mint);transition:width .7s ease,background-color .3s}
+.vigi[data-n="med"] .vigic b{background:var(--sun)}
+.vigi[data-n="bajo"] .vigic b{background:var(--vowel)}
+.vigi[aria-expanded="true"] .vigic{box-shadow:0 0 0 3px var(--surface-2)}
 .adjbody{padding:16px;display:grid;gap:16px}
 .field{display:grid;gap:6px}
 .lab{font-size:.85rem;font-weight:600;color:var(--ink-2)}
@@ -1607,7 +1620,7 @@ body.playing .stage:has(.lend) .ebtn .eic{width:clamp(72px,11dvh,120px)}
   <aside class="side">
   <header class="top">
     <div class="brand"><div><h1 class="logoh"><img class="logo" id="logoimg" alt="Pimpa" draggable="false"></h1><p class="acro"><b class="a1">Practicar</b> · <b class="a2">Interactuar</b> · <b class="a3">Memorizar</b> · <b class="a4">Pensar</b> · <b class="a5">Aprender</b></p></div></div>
-    <div class="who"><span class="acct" id="acctChip" hidden title="Cuenta que está usando Pimpa"><span class="av" id="acctAv"></span><span class="atx"><span id="acctName"></span><small id="acctRol"></small></span></span><span class="whoname" id="whoName"></span><span class="pill" id="whoMode"></span><button class="starbal" id="starBal" type="button" aria-label="Mis estrellas"></button></div>
+    <div class="who"><span class="acct" id="acctChip" hidden title="Cuenta que está usando Pimpa"><span class="av" id="acctAv"></span><span class="atx"><span id="acctName"></span><small id="acctRol"></small></span></span><button type="button" class="vigi" id="vigI" hidden aria-controls="vig" aria-expanded="false"><i class="vigic" aria-hidden="true"><b id="vigIF"></b></i></button><span class="whoname" id="whoName"></span><span class="pill" id="whoMode"></span><button class="starbal" id="starBal" type="button" aria-label="Mis estrellas"></button></div>
   </header>
 
   <section class="vig" id="vig" hidden aria-label="Vigencia de tu plan">
