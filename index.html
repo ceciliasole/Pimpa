@@ -82,6 +82,7 @@
       <input id="payCup" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="Ej.: NOMBRE1">
       <p id="payCupM" class="gwl-cm" role="status" aria-live="polite"></p>
       <button type="button" id="payGo">Pagar con Mercado Pago</button>
+      <button type="button" id="payBack" class="g2" hidden>Ahora no, volver</button>
       <button type="button" id="payOut" class="g2">Usar otra cuenta</button>
       <p id="payM" class="gwl-m" role="status" aria-live="polite"></p>
       <p class="gwl-n">Si sos profesional de la psicopedagogía o la educación, Pimpa tiene un plan propio: escribinos a pimpa@impactese.com.</p>
@@ -176,7 +177,7 @@
 #gate .gwl .plx-p{font-weight:800;font-size:1.02rem}
 #gate .gwl .plx-s{font-size:.72rem;color:var(--ink-2,#506082);min-height:1em}
 #gate .gwl-pt{margin:0 0 10px;text-align:center;font-size:.9rem;font-weight:700;color:var(--ink,#17305C);min-height:1.2em}
-#gate .gwl button#payOut{background:#fff;border-color:var(--line,#E8DCBF);color:var(--ink,#17305C);box-shadow:none}
+#gate .gwl button#payOut,#gate .gwl button#payBack{background:#fff;border-color:var(--line,#E8DCBF);color:var(--ink,#17305C);box-shadow:none}
 #gate .gwl-m{margin:10px 0 0;min-height:1.3em;font-size:.92rem;font-weight:600;line-height:1.35;text-align:center}
 #gate .gwl-m.ok{color:#2E8A68}
 #gate .gwl-m.err{color:#B93A30}
@@ -297,7 +298,67 @@ function setAcct(){
   paintAv(document.getElementById('acctAv'),cur);paintAv(document.getElementById('acctAv2'),cur);
   var e=document.getElementById('acctEmail');if(e)e.textContent=cur.email;
   var rl=document.getElementById('acctRol');if(rl)rl.textContent=ROLTXT[cur.rol||'familia']||'';
+  vigPintar();
 }
+/* Batería de vigencia: cuánto le queda al plan. vence = null no vence (fundadoras, educadoras y habilitadas a mano);
+   undefined = no se pudo leer (sin conexión): no se muestra. El total de la batería es el plan más chico que alcanza (1, 3 o 12 meses). */
+function vigPintar(){
+  var el=document.getElementById('vig');if(!el)return;
+  if(!cur||cur.vence===undefined){el.hidden=true;return;}
+  var t=document.getElementById('vigT'),sb2=document.getElementById('vigS'),f=document.getElementById('vigFill'),bar=document.getElementById('vigBar');
+  var go2=document.getElementById('vigGo'),ml=document.getElementById('vigMail');
+  var pct,tx,sub='',niv='ok';
+  if(cur.vence===null){pct=100;tx='Tu acceso no vence';}
+  else{
+    var ms=new Date(cur.vence).getTime()-Date.now(),d=Math.ceil(ms/864e5);
+    if(d<=0){pct=0;tx='Tu plan venció';niv='bajo';}
+    else{
+      var tot=d<=30?30:(d<=90?90:Math.max(365,d));
+      pct=Math.max(4,Math.min(100,Math.round(d/tot*100)));
+      tx=d===1?'Te queda 1 día':'Te quedan '+d+' días';
+      var vd=new Date(cur.vence),op={day:'numeric',month:'long'};
+      if(vd.getFullYear()!==new Date().getFullYear())op.year='numeric';
+      sub='Vence el '+vd.toLocaleDateString('es-AR',op);
+      niv=d<=3?'bajo':(d<=7?'med':'ok');
+    }
+  }
+  t.textContent=tx;sb2.textContent=sub;f.style.width=pct+'%';el.setAttribute('data-n',niv);
+  bar.setAttribute('aria-label',tx+(sub?'. '+sub:'')+'. Batería al '+pct+' por ciento.');
+  var sin=cur.vence===null;
+  go2.hidden=sin||cur.rol==='educador';ml.hidden=sin||cur.rol!=='educador';
+  el.hidden=false;
+  if(payWait&&!sin&&!vigSeg)vigSeguir(cur.vence);
+}
+var vigSeg=false;
+/* Si volvió de Mercado Pago, se espera unos segundos a que el pago se acredite y se actualiza la batería. */
+async function vigSeguir(antes){
+  vigSeg=true;
+  for(var i=0;i<20;i++){
+    await new Promise(function(r){setTimeout(r,4000);});
+    try{
+      var r=await sb.from('allowed_emails').select('vence').eq('email',cur.email).maybeSingle();
+      if(r&&r.data&&r.data.vence&&r.data.vence!==antes){cur.vence=r.data.vence;payWait=false;vigPintar();return;}
+    }catch(x){}
+  }
+  payWait=false;
+}
+async function vigRenovar(){
+  if(!sb||!cur)return;
+  var ss=await sb.auth.getSession(),se=ss&&ss.data&&ss.data.session;
+  if(!se){location.reload();return;}
+  showPay(se,cur.email);
+  var ph=pay.querySelector('h2');if(ph)ph.textContent='Renová tu plan';
+  msg.textContent='Lo que pagues se suma al tiempo que ya tenés: no perdés ningún día.';
+  document.getElementById('payBack').hidden=false;
+}
+/* Los botones están más abajo que este script: se escuchan los clics desde el documento. */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#vigGo,#payBack'):null;
+  if(!t)return;
+  if(t.id==='vigGo'){vigRenovar();return;}
+  if(payTimer){clearTimeout(payTimer);payTimer=null;}
+  pay.hidden=true;gate.hidden=true;t.hidden=true;
+});
 document.addEventListener('DOMContentLoaded',setAcct);
 function tryBoot(){
   if(!pending||!cleared||booted||!window.__pimpaBoot)return;
@@ -410,7 +471,7 @@ async function check(session){
     var md=session.user.user_metadata||{};
     var avatar=md.avatar_url||md.picture||'';
     gmeta={given:String(md.given_name||'').trim(),family:String(md.family_name||'').trim(),full:String(md.full_name||md.name||'').trim()};
-    var r=await sb.from('allowed_emails').select('email,nombre,rol').eq('email',email).maybeSingle();
+    var r=await sb.from('allowed_emails').select('email,nombre,rol,vence').eq('email',email).maybeSingle();
     if(r.error){
       var c=cacheGet(email);
       if(c!==null){openFor({email:email,nombre:(c&&c!=='1'?c:firstName(md.full_name||md.name)||email.split('@')[0]),avatar:avatar,rol:cacheGet('rol:'+email)||'familia'});return;}
@@ -419,7 +480,7 @@ async function check(session){
     if(r.data){
       var nombre=r.data.nombre||firstName(md.full_name||md.name)||email.split('@')[0];
       var rol=r.data.rol||'familia';
-      cacheSet(email,nombre);cacheSet('rol:'+email,rol);openFor({email:email,nombre:nombre,avatar:avatar,rol:rol});return;
+      cacheSet(email,nombre);cacheSet('rol:'+email,rol);openFor({email:email,nombre:nombre,avatar:avatar,rol:rol,vence:r.data.vence||null});return;
     }
     cacheSet(email,null);
     showPay(session,email);
@@ -454,6 +515,7 @@ function peso(n){return '$'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/
 function paySay(m,ok){payM.textContent=m;payM.className='gwl-m '+(ok?'ok':'err');}
 function paySayCup(m,ok){payCupM.textContent=m;payCupM.className='gwl-cm'+(m?(ok?' ok':' err'):'');}
 function showPay(session,email){
+  document.getElementById('payBack').hidden=true;var ph=pay.querySelector('h2');if(ph)ph.textContent='Activá tu cuenta';
   gate.hidden=false;gc.hidden=true;pf.hidden=true;wl.hidden=true;go.hidden=true;retry.hidden=true;gnoteSet(false);
   msg.hidden=false;msg.textContent='La cuenta '+email+' todavía no tiene un plan activo.';
   pay.hidden=false;payGo.disabled=false;
@@ -689,6 +751,22 @@ h1{font-family:var(--font-display);font-size:1.7rem;font-weight:600;margin:0;let
 .adj>summary{min-height:48px;display:flex;align-items:center;padding:0 16px;font-weight:600;cursor:pointer;list-style:none}
 .adj>summary::-webkit-details-marker{display:none}
 .adj[open]>summary{border-bottom:2px solid var(--line)}
+.vig{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--surface);border:2px solid #F0E3C5;border-radius:18px;padding:12px 16px}
+.vig[hidden]{display:none}
+.vigl{flex:1 1 220px;min-width:0;display:grid;gap:6px}
+.vigw{padding-right:10px}
+.vigb{position:relative;height:26px;border:2.5px solid var(--ink);border-radius:10px;background:var(--surface-2);padding:2px}
+.vigb::after{content:'';position:absolute;right:-9px;top:50%;margin-top:-6px;width:5px;height:12px;border-radius:0 4px 4px 0;background:var(--ink)}
+.vigf{display:block;height:100%;width:0;border-radius:6px;background:var(--mint);transition:width .7s ease,background-color .3s}
+.vig[data-n="med"] .vigf{background:var(--sun)}
+.vig[data-n="bajo"] .vigf{background:var(--vowel)}
+.vigx{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;line-height:1.25}
+.vigx b{font-size:1.02rem;color:var(--ink)}
+.vigx small{font-size:.85rem;color:var(--ink-2);font-weight:600}
+.vigg{flex:0 0 auto;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 22px;border:0;border-radius:999px;background:var(--cons);color:var(--on-cons);font-weight:700;font-size:1rem;text-decoration:none;cursor:pointer}
+.vigg[hidden]{display:none}
+.vig[data-n="bajo"] .vigg{background:var(--vowel)}
+@media (max-width:520px){.vigg{flex:1 1 100%}}
 .adjbody{padding:16px;display:grid;gap:16px}
 .field{display:grid;gap:6px}
 .lab{font-size:.85rem;font-weight:600;color:var(--ink-2)}
@@ -1531,6 +1609,15 @@ body.playing .stage:has(.lend) .ebtn .eic{width:clamp(72px,11dvh,120px)}
     <div class="brand"><div><h1 class="logoh"><img class="logo" id="logoimg" alt="Pimpa" draggable="false"></h1><p class="acro"><b class="a1">Practicar</b> · <b class="a2">Interactuar</b> · <b class="a3">Memorizar</b> · <b class="a4">Pensar</b> · <b class="a5">Aprender</b></p></div></div>
     <div class="who"><span class="acct" id="acctChip" hidden title="Cuenta que está usando Pimpa"><span class="av" id="acctAv"></span><span class="atx"><span id="acctName"></span><small id="acctRol"></small></span></span><span class="whoname" id="whoName"></span><span class="pill" id="whoMode"></span><button class="starbal" id="starBal" type="button" aria-label="Mis estrellas"></button></div>
   </header>
+
+  <section class="vig" id="vig" hidden aria-label="Vigencia de tu plan">
+    <div class="vigl">
+      <div class="vigw"><div class="vigb" id="vigBar" role="img"><span class="vigf" id="vigFill"></span></div></div>
+      <div class="vigx"><b id="vigT"></b><small id="vigS"></small></div>
+    </div>
+    <button type="button" class="vigg" id="vigGo">Renovar plan</button>
+    <a class="vigg" id="vigMail" href="mailto:pimpa@impactese.com?subject=Renovar%20mi%20plan%20de%20Pimpa" hidden>Renovar con el equipo</a>
+  </section>
 
   <details class="adj" id="adj">
     <summary>Ajustes del adulto</summary>
